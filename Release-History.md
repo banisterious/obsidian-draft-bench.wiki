@@ -6,6 +6,14 @@ Version history for Draft Bench. For the canonical changelog with full detail, s
 
 ## 0.1.0: 2026-04-29 — first BRAT-public release
 
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.1.0)
+
+<p align="center">
+  <img src="https://draftbench.io/img/dbench-bases-projects.png"
+       alt="A Draft Bench Bases view listing projects with their type, status, target word count, and other dbench- frontmatter columns."
+       width="800">
+</p>
+
 Ships the full V1 feature set per the [specification](https://github.com/banisterious/obsidian-draft-bench/blob/main/docs/planning/specification.md). API and data shape may still adjust between minor versions during the 0.x phase; see [VERSIONING.md](https://github.com/banisterious/obsidian-draft-bench/blob/main/VERSIONING.md).
 
 Highlights:
@@ -17,7 +25,7 @@ Highlights:
 - Drafts: scene drafts, chapter drafts (concatenated body + scenes with boundary markers), single-scene-project drafts.
 - Templates: built-in scene + chapter templates, plugin-token substitution, Templater pass-through, multi-template discovery via `dbench-template-type` frontmatter.
 - Linker + integrity service with batch repair via the `Repair project links` command.
-- Retrofit: `Set as project / chapter / scene / draft`, complete-essential-properties, add-identifier — all with folder-based inference.
+- Retrofit actions (`Set as project / chapter / scene / draft`, complete essential properties, add identifier) with folder-based inference.
 - Bases starter views, Style Settings integration, configurable status vocabulary.
 - Onboarding: welcome modal, example-project generator, first-project auto-reveal.
 
