@@ -4,6 +4,38 @@ Version history for Draft Bench. For the canonical changelog with full detail, s
 
 ---
 
+## 0.1.4: 2026-04-30 — property-type registration + scene context-menu parity
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.1.4)
+
+Two fixes:
+
+- **Property-type registration**: tells Obsidian's `metadataTypeManager` to treat `dbench-*` relationship fields and their ID companions as text / multitext. The principled root-cause fix for the 0.1.1 → 0.1.3 wikilink-reshape chain — Properties panel now writes wikilinks as quoted strings from the start, and `processFrontMatter` round-trips them stably. Defense-in-depth: the 0.1.3 canonicalization in the linker stays as a safety net. Refs #8.
+- **Scene context-menu parity**: right-clicking a scene file now surfaces a `New draft of this scene` entry in the `Draft Bench` submenu, matching the existing `New draft of this chapter` affordance on chapter notes. Refs #9.
+
+947 unit + integration tests, all green. Desktop-only.
+
+## 0.1.3: 2026-04-30 — YAML-shape polish for wikilink fields
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.1.3)
+
+Single-fix patch. After the linker backfilled an ID companion for a wikilink-only relationship edit (per 0.1.1 / 0.1.2), the on-disk YAML for the wikilink field ended up in block-style nested-array form (`dbench-scene:\n  - - Some Scene`) rather than the canonical quoted-string form (`dbench-scene: "[[Some Scene]]"`). Same data, ugly rendering. The linker now re-canonicalizes the wikilink field in the same callback that writes the companion. Refs #7.
+
+938 unit + integration tests, all green. Desktop-only.
+
+## 0.1.2: 2026-04-30 — wikilink-only retrofit fix (frontmatterLinks)
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.1.2)
+
+Follow-up to the wikilink-only retrofit fix from 0.1.1. The 0.1.1 fix parsed the raw frontmatter value, which works for YAML-quoted wikilinks (`dbench-scene: "[[Some Scene]]"`) but missed the unquoted form Obsidian's Properties panel writes by default (`dbench-scene: [[Some Scene]]`). YAML parses the unquoted form as a nested array, which the parser didn't recognize.
+
+Highlights:
+
+- The linker now consults Obsidian's `frontmatterLinks` cache when backfilling the ID companion. That cache holds the resolved link target regardless of how the YAML stored the value, so the backfill works for both quoted and unquoted forms. Refs #6.
+- The raw-value parser stays as a defense-in-depth fallback and now also handles the nested-array form for cases where `frontmatterLinks` isn't populated.
+
+935 unit + integration tests, all green. Desktop-only.
+
 ## 0.1.1: 2026-04-30 — context-menu refactor + retrofit fixes
 
 [Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.1.1)
