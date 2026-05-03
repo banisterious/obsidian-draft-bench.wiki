@@ -4,6 +4,70 @@ Version history for Draft Bench. For the canonical changelog with full detail, s
 
 ---
 
+## 0.2.3: 2026-05-04 — defensive linker-sort fixes
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.2.3)
+
+Third hot patch of the day. Sequential `Set as sub-scene` retrofits surfaced a corruption pattern in a parent scene's reverse arrays — mispaired entries plus an orphan id that didn't match any note in the vault. Two defensive fixes against latent issues in the linker -> sort chain.
+
+### Fixed
+
+- **Sort no longer truncates length-asymmetric arrays** ([#22](https://github.com/banisterious/obsidian-draft-bench/issues/22)). `sortReverseArraysByOrder` used `Math.min` of the two array lengths and silently dropped tail entries when emitting the sorted output. Asymmetric arrays should never reach the sort under correct usage, but a corrupted sort output was strictly worse than the input. Now returns inputs unchanged when lengths diverge, surfacing the asymmetry for the integrity service to handle.
+- **Linker passes the just-added child's order directly to the sort** ([#22](https://github.com/banisterious/obsidian-draft-bench/issues/22)). `ensureChildInReverse` previously relied on `findNoteById` against the metadataCache for every child including the just-added one. In real Obsidian, the cache for a just-modified file can lag its `'changed'` event by a tick, returning null and demoting the entry to `+Infinity` in the sort. Each subsequent sequential retrofit shifted the demoted entry further back, eventually producing a fully-rotated reverse array. The linker now threads the child's `dbench-order` through to the sort via a new `knownOrders` map; the sort prefers caller-provided values and falls back to `findNoteById` only for entries not in the map.
+
+1102 unit + integration tests, all green. Desktop-only.
+
+## 0.2.2: 2026-05-04 — sub-scene retrofit nested-layout fix
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.2.2)
+
+Second hot patch of the day, surfaced while smoke-testing 0.2.1 against an existing sub-scene-shaped folder. `Set as sub-scene` retrofit was inferring the parent scene only for the flat layout; the § 10 nested layout (the post-#11/#12 default) silently fell through to empty placeholders, producing half-stamped notes that needed manual frontmatter editing.
+
+### Fixed
+
+- **Nested-layout parent inference** ([#21](https://github.com/banisterious/obsidian-draft-bench/issues/21)). `inferSceneForSubScene` now does a two-stage match: looks for a scene file at `${parentFolder}.md` first (the nested convention; the scene shares basename with the folder holding its sub-scenes), then falls back to the same-folder match for flat layouts. Resolves correctly under chapter-aware projects too. The retrofit now stamps the full `dbench-scene` / `dbench-scene-id` / `dbench-project` / `dbench-project-id` set + the next `dbench-order` automatically when the writer right-clicks an untyped file in a sub-scene-shaped folder.
+
+1096 unit + integration tests, all green. Desktop-only.
+
+## 0.2.1: 2026-05-04 — integrity-repair data-loss hot patch
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.2.1)
+
+Same-day hot patch for a regression introduced by the 0.2.0 integrity-service work. Surfaced during post-release smoke testing in the maintainer's BRAT-public vault when running `Repair project links` against pre-#15 cache-race residue: each apply pass dropped one valid id from the parent's reverse arrays, then flagged the dropped child as MISSING on the next scan, then dropped another id on apply — a tight data-loss cycle that ran until manually stopped.
+
+### Fixed
+
+- **Auto-repair length guard** ([#20](https://github.com/banisterious/obsidian-draft-bench/issues/20)). The `add-to-reverse` handler now skips the splice-at-matching-index branch when the other array is already at full length but doesn't contain the missing value (i.e., some slot holds mispaired data). Such entries are counted in `conflictsSkipped` rather than being auto-repaired; the writer fixes the underlying `*_CONFLICT` manually first, then re-running scan converges cleanly. The original #14 deletion-shift scenario (where one array is genuinely shorter) continues to auto-repair as designed.
+
+If you ran `Repair project links` against a pre-#15 vault between 0.2.0 and this patch and saw repeated MISSING flags, your reverse arrays may have lost ids. Recovery: open each affected child's frontmatter, copy its `dbench-id`, paste it into the parent's reverse-id array at the matching wikilink position. The integrity scan after this patch will surface the right targets via `*_CONFLICT` descriptions.
+
+1095 unit + integration tests, all green. Desktop-only.
+
+## 0.2.0: 2026-05-04 — sub-scene note type
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.2.0)
+
+The first feature release after the BRAT-public 0.1.x patch series. Sub-scene type promoted from post-V1 to pre-1.0 (the maintainer hit it themselves while writing: six distinct narrative units in a single scene that needed per-unit status, drafts, and isolation), plus a settings-tab reorganization, chapter-aware folder defaults, and a sweep of integrity-service quality-of-life fixes.
+
+### Headline
+
+- **Sub-scene note type** ([#10](https://github.com/banisterious/obsidian-draft-bench/issues/10)). Break a scene into per-unit narrative blocks (the setpieces of an auction night, the movements of a trial sequence, the four memories of a grief sequence), each with its own status, drafts, word count, and reorder position. Hierarchical scenes render as collapsible cards in the Manuscript view; the compile pipeline descends into sub-scenes in narrative order (preserving the parent scene's intro prose under `## Draft` when present); the integrity service tracks scene `<->` sub-scene and sub-scene `<->` draft relationships with the same scan + repair affordances as the other types. New affordances: `New sub-scene` palette command, `Draft Bench` -> `New sub-scene` context-menu entry, `Draft Bench` -> `Set as sub-scene` retrofit, `New draft of this sub-scene`, an "Add sub-scene" button on each Manuscript-view scene card. **Backward-compatible**: scenes without sub-scenes work exactly as before.
+
+### UX + organization
+
+- **Settings tab reorganized** ([#18](https://github.com/banisterious/obsidian-draft-bench/issues/18)). Six collapsible sections (Folders, Drafts, Templates, Statuses, Bidirectional sync, About) replace the previous flat scroll. Long descriptions on Scenes folder + Sub-scenes folder shrunk to one short sentence each; shared `{project}` / `{chapter}` / `{scene}` token semantics moved to a section-level info box. About section gained clickable Repository / Wiki / Website links.
+- **Chapter-aware folder defaults** ([#11](https://github.com/banisterious/obsidian-draft-bench/issues/11), [#12](https://github.com/banisterious/obsidian-draft-bench/issues/12)). New `scenesFolder` default `{chapter}/` nests scenes under their chapter folder for chapter-aware projects (degrades to flat for chapter-less ones). `subScenesFolder` joins against the parent scene's actual folder, so sub-scenes follow scenes wherever they live. Existing installs migrate once on first 0.2.0 load, and the linker auto-renames the matching folders when a chapter or scene gets renamed.
+
+### Integrity-service quality-of-life
+
+- **One-pass repair convergence** ([#13](https://github.com/banisterious/obsidian-draft-bench/issues/13)). `Repair project links` now resolves length-mismatched parallel arrays (orphan id + padded-empty wikilink, or vice versa) in a single pass instead of needing two.
+- **Pairing-preserving repair** ([#14](https://github.com/banisterious/obsidian-draft-bench/issues/14)). When the scan flags a missing entry on one side of a paired array, the repair splices the missing side at the matching index so wikilinks and ids stay aligned by position.
+- **Sorted reverse arrays** ([#19](https://github.com/banisterious/obsidian-draft-bench/issues/19)). `dbench-scenes` / `dbench-sub-scenes` / etc. now sort by each child's `dbench-order` so frontmatter inspection mirrors narrative order.
+- **`processFrontMatter` cache-race fix** ([#15](https://github.com/banisterious/obsidian-draft-bench/issues/15)). Six `createX` functions previously read the newly-stamped `dbench-id` from the metadata cache after the write returned, often hitting pre-write cache state. Fix captures the id inside the callback. Existing vaults with `""` reverse-id entries from before this fix continue to function; a sweep utility for backfilling is planned as a follow-up.
+- **Word-count rollup fix** ([#16](https://github.com/banisterious/obsidian-draft-bench/issues/16)). Chapter-card word counts now include sub-scene contributions for hierarchical scenes-in-chapter (was dropping them one level up).
+
+1093 unit + integration tests, all green. Desktop-only.
+
 ## 0.1.4: 2026-04-30 — property-type registration + scene context-menu parity
 
 [Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/v0.1.4)
