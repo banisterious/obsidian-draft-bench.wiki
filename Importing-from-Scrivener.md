@@ -20,6 +20,15 @@ This page covers how to run the import, what each wizard step does, how the mapp
 
 ---
 
+<p align="center">
+  <video controls width="800"
+         src="https://draftbench.io/img/dbench-scrivener-import.webm"
+         aria-label="The Scrivener import wizard running end-to-end against a sample Scrivener 3 novel-template project: a .scriv folder is dropped onto the Source step, the Parse step renders the counts summary, the Hierarchy step shows auto-detected scene and chapter rows, the Metadata step routes statuses and custom fields, the Options step exposes the snapshot template, the Preview step shows the file tree, and the Complete step reports success.">
+    Your browser doesn't support embedded video.
+    <a href="https://draftbench.io/img/dbench-scrivener-import.webm">Watch the loop on draftbench.io</a>.
+  </video>
+</p>
+
 ## Prerequisites
 
 - **Scrivener 3 only.** Scrivener 2 (older binder schema) and iOS Scrivener (different bundle structure) are not supported in V1. If you're still on Scrivener 2, upgrade to 3 (or stand up a 3.x trial), open the project once so it migrates, and import the upgraded bundle.
@@ -46,6 +55,12 @@ Pick the `.scriv` folder you want to import. Three input shapes are surfaced:
 - **Vault picker.** If any `.scriv` folders are already in your vault, an "Or pick from your vault" dropdown lists them.
 - **Empty state.** On platforms without `webkitdirectory` support (notably iOS Safari WKWebView), copy the `.scriv` bundle into your vault via the Files app first, then reopen the wizard so the vault picker can surface it.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-source.png"
+       alt="Source step of the Scrivener import wizard: a centered drop-or-pick widget with an upload icon and 'Drop a .scriv folder here / Or click to browse' captions, plus an 'Or pick from your vault' dropdown below it listing in-vault .scriv folders."
+       width="800">
+</p>
+
 ### 2. Parse
 
 Reads the `.scrivx` index, walks every binder document, and tallies what's there. Two things appear:
@@ -54,6 +69,12 @@ Reads the `.scrivx` index, walks every binder document, and tallies what's there
 - A "Destination project name" text field. Defaults to the bundle's basename minus `.scriv`. Conflict-checked in real time against your `defaultProjectFolder`; if the target folder already exists, the validation message shows and **Next** stays disabled until the name resolves.
 
 Parse runs once per source path. Going Back to Source and picking a different bundle invalidates the cache and re-parses on entry.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-parse.png"
+       alt="Parse step showing the import summary card with counts (chapters, scenes, sub-scenes, snapshots, images, custom-metadata fields, statuses, labels, keywords) and a 'Destination project name' text input below the card."
+       width="800">
+</p>
 
 ### 3. Hierarchy mapping
 
@@ -67,6 +88,12 @@ Scrivener allows arbitrary binder nesting; Draft Bench has four levels (project 
 The step renders the binder tree with a per-row dropdown so you can override any auto-detected target (demote a chapter to scene, promote a scene to chapter, etc.). A summary line counts how many documents will be merged into parents (e.g., `3 documents will be merged into their parents`) so the lossy mapping is visible up front.
 
 The **Next** button is gated on every binder leaf having a target type assigned.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-hierarchy.png"
+       alt="Hierarchy mapping step rendering the parsed binder as a nested tree. Each row shows the document title and an auto-detected target type (Chapter / Scene / Sub-scene / Extras above / Extras below) in a per-row override dropdown."
+       width="800">
+</p>
 
 ### 4. Metadata
 
@@ -103,6 +130,12 @@ Values are coerced by field type at write time:
 | Date | `YYYY-MM-DD HH:MM:SS ±HHMM` | ISO `YYYY-MM-DD` (Bases / Dataview queryable) |
 | Text | Raw string | Raw string |
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-metadata.png"
+       alt="Metadata step with three stacked sub-tables: Statuses (each Scrivener status with a target dropdown, including an 'Add as new status' option with an inline rename input), Labels (a single 'Label frontmatter key' text input defaulting to scrivener-label), and Custom metadata (each Scrivener custom field with its type and a per-field target dropdown)."
+       width="800">
+</p>
+
 ### 5. Options
 
 Toggles and inputs for writer-driven preferences. Always-passes Next.
@@ -115,6 +148,12 @@ Toggles and inputs for writer-driven preferences. Always-passes Next.
 - **Image extraction folder** (default `Research/Images/`). Vault folder under the new project where inline images get extracted. Path is project-relative.
 - **Create default compile preset** (default off). Adds a starter `dbench-type: compile-preset` note to the new project so the writer has somewhere to begin. The preset uses Draft Bench's standard defaults; Scrivener compile formats don't translate directly.
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-snapshots.png"
+       alt="Options step with 'Import snapshots' toggled on, surfacing the 'Snapshots per scene' cap dropdown and the 'Snapshot filename template' text input with the available variables listed in its help text below."
+       width="800">
+</p>
+
 ### 6. Preview
 
 Last review before the write pass. Three sections:
@@ -124,6 +163,12 @@ Last review before the write pass. Three sections:
 - **File tree.** Every vault path the import write pass will create, with the project folder as the root. Useful for spotting filename surprises before commit.
 
 The **Import** button replaces **Next** here; clicking it commits.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-preview.png"
+       alt="Preview step with three sections: a counts summary at the top, a warnings list in the middle, and a file tree at the bottom enumerating every vault path the import write pass will create under the new project folder."
+       width="800">
+</p>
 
 ### 7. Import (in flight)
 
@@ -146,6 +191,12 @@ Summary of what was created:
 - **Done** (focuses the new project in the Manuscript view) and **Import another** (resets the wizard to step 1 with empty form data).
 
 If the import finished with errors, an Obsidian Notice toast surfaces alongside the Complete step so the result isn't silent.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-complete.png"
+       alt="Complete step showing the import-success summary: file counts, any errors-or-warnings list, and Done plus 'Import another' buttons in the wizard footer."
+       width="800">
+</p>
 
 ## What gets created
 
