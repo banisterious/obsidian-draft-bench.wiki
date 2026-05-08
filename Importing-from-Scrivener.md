@@ -21,12 +21,13 @@ This page covers how to run the import, what each wizard step does, how the mapp
 ---
 
 <p align="center">
-  <video controls width="800"
-         src="https://draftbench.io/img/dbench-scrivener-import.webm"
-         aria-label="The Scrivener import wizard running end-to-end against a sample Scrivener 3 novel-template project: a .scriv folder is dropped onto the Source step, the Parse step renders the counts summary, the Hierarchy step shows auto-detected scene and chapter rows, the Metadata step routes statuses and custom fields, the Options step exposes the snapshot template, the Preview step shows the file tree, and the Complete step reports success.">
-    Your browser doesn't support embedded video.
-    <a href="https://draftbench.io/img/dbench-scrivener-import.webm">Watch the loop on draftbench.io</a>.
-  </video>
+  <a href="https://draftbench.io/img/dbench-scrivener-import.webm">
+    <img src="https://raw.githubusercontent.com/banisterious/obsidian-draft-bench/main/docs/images/dbench-scrivener-import-hierarchy.png"
+         alt="Click to watch the Scrivener import wizard run end-to-end on draftbench.io: a .scriv folder is dropped onto the Source step, the Parse step renders the counts summary, the Hierarchy step shows auto-detected scene and chapter rows, the Metadata step routes statuses and custom fields, the Options step exposes the snapshot template, the Preview step shows the file tree, and the Complete step reports success."
+         width="800">
+  </a>
+  <br>
+  <em>▶ Click to watch the wizard end-to-end on draftbench.io</em>
 </p>
 
 ## Prerequisites
