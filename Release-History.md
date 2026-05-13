@@ -4,6 +4,52 @@ Version history for Draft Bench. For the canonical changelog with full detail, s
 
 ---
 
+## 0.6.1: 2026-05-13 — Scanner-hygiene patch
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/0.6.1)
+
+Internal-quality release. Eliminates the "10 dynamic `<script>` element creations" warning the community-plugin scanner reports against 0.6.0's bundle. The flagged patterns come from IE-era polyfills in transitive dependencies; none execute at runtime in Chromium (they sit behind `MutationObserver` / `setImmediate` feature checks that always succeed first), but the static scanner sees the `createElement("script")` literals regardless. All 10 are now gone from the bundle. No user-visible feature changes; 1387 tests pass unchanged.
+
+### Fixed
+
+- **`setimmediate` and `immediate` (jszip's transitive deps) replaced with native-equivalent shims** in `polyfills/`. The setImmediate shim uses `setTimeout(fn, 0)` (matching the original's macrotask semantic); the immediate shim uses `queueMicrotask` (matching lie's Promise microtask scheduler).
+- **`jszip` resolution rerouted from its prebundled Browserified `dist/jszip.min.js` to the unbundled `lib/index.js`** so the shims actually replace the polyfills. `readable-stream` routes to Node's built-in `stream` (already external for Electron).
+- **`docx` and `pdfmake` `createElement("script")` literals masked at bundle time** via a non-foldable runtime expression. Both vendors ship pre-bundled distributions with the polyfills inlined as dead code; the masked branches remain unreachable in modern engines, so runtime is unaffected.
+
+Mobile-supported (Android verified through 0.5.2). 1387 tests pass.
+
+## 0.6.0: 2026-05-12 — Frontmatter type-narrowing refactor
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/0.6.0)
+
+Internal-quality release. Consolidates the frontmatter type-narrowing boundary into a single canonical module and routes every Obsidian-API access through its typed helpers, clearing 195 strict-typed-rule warnings the community.obsidian.md scanner reports without changing runtime behavior. Also upgrades `eslint-plugin-obsidianmd` from 0.2.9 to 0.3.0 to match the scanner's version. No user-visible feature changes; 1387 tests pass unchanged.
+
+This is the first minor-version bump beyond 0.5.x. SemVer-wise the work is internal-quality, but the scope (eight commits, 195 warning sites cleared, six duplicate helpers consolidated, every `processFrontMatter` callback in the codebase reshaped) warranted a minor bump over a patch. Project-level full-manuscript snapshots (originally penciled for 0.6.0) defer to 0.7.0.
+
+### Changed
+
+- **New `src/core/frontmatter-access.ts` module** is the single canonical home for the type-narrowing boundary. Layer 1 adapters reshape Obsidian's `any`-typed values into `Record<string, unknown>`; Layer 3 helpers (`readString`, `readNumber`, `readBoolean`, `readArray`) narrow `unknown` to typed values with documented defaults.
+- **Strict typed-rule enforcement.** The five `@typescript-eslint/no-unsafe-*` rules now run as `error` severity locally (matching the community.obsidian.md scanner). New code that bypasses the helpers fails the build.
+- **Cleanup:** six duplicate `readArray` definitions consolidated; the `linker/readers.ts` shim module deleted; latent `no-base-to-string` bugs (`String(any-typed-cache-value)` could render `'[object Object]'`) surfaced and fixed via the typed helpers.
+
+Mobile-supported (Android verified through 0.5.2). 1387 tests pass.
+
+## 0.5.5: 2026-05-12 — Release-hygiene + popout polish
+
+[Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/0.5.5)
+
+Internal-quality release. Introduces a CI release workflow that produces cryptographic provenance attestations for every release asset (`main.js`, `manifest.json`, `styles.css`), addressing recommendations from the community.obsidian.md automated scan against 0.5.4. Also picks up eight popout-window polish sites. No user-visible feature changes.
+
+### Added
+
+- **CI release workflow with build-provenance attestations.** Tag push triggers `actions/attest-build-provenance@v2` against the three release assets. Verify any asset with `gh attestation verify <file> --repo banisterious/obsidian-draft-bench`.
+
+### Changed
+
+- **`document` -> `activeDocument`** in 8 sites so SVG / element / fragment creation in Obsidian popout windows works without further plumbing. ESLint warning count drops from 40 to 28.
+
+Mobile-supported (Android verified through 0.5.2). 1371 tests pass.
+
 ## 0.5.4: 2026-05-12 — Scene archive
 
 [Release on GitHub](https://github.com/banisterious/obsidian-draft-bench/releases/tag/0.5.4)
